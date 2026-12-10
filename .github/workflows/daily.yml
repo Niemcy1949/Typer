@@ -12,7 +12,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt
-      - run: python bot.py
+      - run: |
+          set -e
+          for f in bot*.py*; do if [ "$f" != "bot.py" ]; then mv "$f" bot.py; fi; done
+          for f in template*.html*; do if [ "$f" != "template.html" ]; then mv "$f" template.html; fi; done
+          python bot.py
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
