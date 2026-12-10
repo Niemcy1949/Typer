@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Typer – value bety piłkarskie</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14171c;--mut:#667085;--line:#e4e7ec;--acc:#0a7d4f;--accbg:#e3f5ec;--warn:#93370d;--warnbg:#fef0c7;--b1:#2563eb;--bx:#98a2b3;--b2:#db6a1d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1116;--card:#171b22;--tx:#eef1f5;--mut:#9aa4b2;--line:#2a313c;--acc:#3ddc97;--accbg:#12342a;--warn:#fdb022;--warnbg:#3a2a08;--b1:#5b8def;--bx:#667085;--b2:#f08a3c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1116;--card:#171b22;--tx:#eef1f5;--mut:#9aa4b2;--line:#2a313c;--acc:#3ddc97;--accbg:#12342a;--warn:#fdb022;--warnbg:#3a2a08;--b1:#5b8def;--bx:#667085;--b2:#f08a3c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:22px 0 8px}
+.mut{color:var(--mut);font-size:13px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px;font-size:13px;margin:10px 0}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 14px;cursor:pointer}
+button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.badge{background:var(--accbg);color:var(--acc);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:8px 0 4px;background:var(--line)}
+.bar i{display:block;height:100%}.leg{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.leg:first-child{border-top:0}
+.sc{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+</style></head><body><main>
+<h1>Typer – value bety</h1>
+<div class="mut" id="meta"></div>
+<div id="demo" class="warn" hidden>DANE PRZYKŁADOWE (demo układu strony). To nie są prawdziwe typy ani kursy. Prawdziwą stronę generuje bot.py po podpięciu kluczy API.</div>
+<div class="warn">Analiza statystyczna, nie gwarancja wygranej. Rynek jest efektywny, większość graczy traci. Kursy sprawdź w aplikacji bukmachera przed grą, gra od 18 lat.</div>
+<div class="tabs" id="tabs"></div><div class="tabs" id="leagues"></div>
+<h2>Perełki</h2><div id="gems"></div>
+<h2>Kupon dnia</h2><div id="coupon"></div>
+<h2>Mecze</h2><div id="matches"></div>
+</main>
+<script>
+const DATA = {"generated": "2026-12-10T00:42:18+00:00", "mode": "live", "n_legs": 10, "min_edge": 1.03, "pool": 0, "sources": "Premier League: gole (football-data), mecze w oknie: 0; La Liga: gole (football-data), mecze w oknie: 0; Bundesliga: gole (football-data), mecze w oknie: 0; Serie A: gole (football-data), mecze w oknie: 0; Ligue 1: gole (football-data), mecze w oknie: 0", "coupon": null, "matches": []};
+const LAB={"1":"Gospodarz","X":"Remis","2":"Gość","O2.5":"Powyżej 2.5 gola","U2.5":"Poniżej 2.5 gola"};
+const EDGE=DATA.min_edge||1.03;
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const pct=x=>Math.round(x*100)+"%";
+const dkey=d=>new Date(d).toLocaleDateString("sv-SE",{timeZone:"Europe/Warsaw"});
+const hm=d=>new Date(d).toLocaleTimeString("pl-PL",{timeZone:"Europe/Warsaw",hour:"2-digit",minute:"2-digit"});
+const now=new Date(),today=dkey(now),tomorrow=dkey(new Date(now.getTime()+864e5));
+let tab="",league="";
+function valueLegs(m){return Object.keys(m.edge).filter(s=>m.edge[s]>=EDGE&&m.ok[s]).map(s=>({s,m,e:m.edge[s],p:m.p[s],o:m.odds[s]}))}
+function best(m){return valueLegs(m).sort((a,b)=>b.e-a.e)[0]}
+function legRow(l){const r=el("div","leg");const a=el("div");a.append(el("div",null,l.m.match+" – "+LAB[l.s]),el("div","mut",l.m.league+" · "+hm(l.m.kickoff)+" · szansa "+pct(l.p)+" · graj od kursu "+(EDGE/l.p).toFixed(2)));
+ const b=el("div");b.style.textAlign="right";b.append(el("div",null,"@ "+l.o.toFixed(2)),el("span","badge","+"+Math.round((l.e-1)*100)+"%"));r.append(a,b);return r}
+function render(){
+ const ms=DATA.matches.filter(m=>(tab==="all"||dkey(m.kickoff)===tab)&&(!league||m.league===league)).sort((a,b)=>a.kickoff.localeCompare(b.kickoff));
+ const gems=[].concat(...ms.map(valueLegs)).sort((a,b)=>b.e-a.e).slice(0,6);
+ const g=$("gems");g.replaceChildren();
+ if(!gems.length)g.append(el("div","card mut","Brak perełek w tym widoku. Bot nie wymusza typów."));
+ else{const c=el("div","card");gems.forEach(l=>c.append(legRow(l)));g.append(c)}
+ const cp=$("coupon");cp.replaceChildren();
+ if(DATA.coupon){const c=el("div","card");DATA.coupon.legs.forEach(l=>c.append(legRow({m:l,s:l.sel,e:l.p*l.odds,p:l.p,o:l.odds})));
+  c.append(el("div","mut","Łączny kurs "+DATA.coupon.odds.toFixed(1)+" · szansa trafienia "+(DATA.coupon.hit*100).toFixed(1)+"% · EV "+DATA.coupon.ev.toFixed(2)+"x"));cp.append(c)}
+ else cp.append(el("div","card mut","Brak kuponu "+DATA.n_legs+" nóg z przewagą (kwalifikuje się "+DATA.pool+"/"+DATA.n_legs+"). Wymuszanie kuponu to pewna strata, więc bot go nie wystawia."));
+ const mm=$("matches");mm.replaceChildren();
+ if(!ms.length)mm.append(el("div","card mut","Brak meczów w tym widoku."));
+ ms.forEach(m=>{const c=el("div","card"),t=el("div","row"),b=best(m);
+  t.append(el("strong",null,m.match),b?el("span","badge","VALUE +"+Math.round((b.e-1)*100)+"%"):el("span","mut",hm(m.kickoff)));c.append(t);
+  c.append(el("div","mut",m.league+" · "+new Date(m.kickoff).toLocaleDateString("pl-PL",{timeZone:"Europe/Warsaw",day:"numeric",month:"short"})+" "+hm(m.kickoff)));
+  if(m.p["1"]!=null){const bar=el("div","bar");[["1","--b1"],["X","--bx"],["2","--b2"]].forEach(([s,col])=>{const i=document.createElement("i");i.style.width=(m.p[s]*100)+"%";i.style.background="var("+col+")";bar.append(i)});c.append(bar);
+   const sc=el("div","sc");["1","X","2"].forEach(s=>sc.append(el("span",null,s+" "+pct(m.p[s])+" @"+(m.odds[s]||0).toFixed(2))));c.append(sc)}
+  if(m.p["O2.5"]!=null)c.append(el("div","sc","Powyżej 2.5: "+pct(m.p["O2.5"])+" @"+m.odds["O2.5"].toFixed(2)+" · Poniżej: "+pct(m.p["U2.5"])+" @"+m.odds["U2.5"].toFixed(2)));
+  mm.append(c)});
+}
+function chips(box,items,cur,fn){box.replaceChildren();items.forEach(([k,l])=>{const b=el("button",k===cur?"on":"",l);b.onclick=()=>fn(k);box.append(b)})}
+function ui(){chips($("tabs"),[[today,"Dziś"],[tomorrow,"Jutro"],["all","Wszystkie"]],tab,k=>{tab=k;ui()});
+ const ls=[...new Set(DATA.matches.map(m=>m.league))];chips($("leagues"),[["","Wszystkie ligi"],...ls.map(l=>[l,l])],league,k=>{league=k;ui()});render()}
+$("meta").textContent="Zaktualizowano: "+new Date(DATA.generated).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"})+" · "+DATA.matches.length+" meczów · źródła: "+DATA.sources;
+$("demo").hidden=DATA.mode!=="demo";
+tab=DATA.matches.some(m=>dkey(m.kickoff)===today)?today:"all";ui();
+</script></body></html>
